@@ -1,7 +1,7 @@
 """Sas de confidentialité : masque un texte avant un service externe, remet les vraies valeurs dans la réponse."""
 from .coeur import Sas, Bloque, Flux, CONSIGNE, masquer, remettre
-__version__ = "1.5"
+__version__ = "1.6"
 def creer(envoi, mots=(), detecteur=None):
     """Sas prêt à l'emploi. envoi(texte) -> réponse du service externe ; mots : noms à toujours masquer."""
     from . import detecteurs, notoriete
-    return Sas(detecteurs.charger(detecteur or detecteurs.DEFAUT), envoi, mots, notoriete.Notoriete())
+    return Sas(detecteurs.charger(detecteur), envoi, mots, notoriete.Notoriete())

@@ -1,5 +1,5 @@
 # Sas de confidentialité (SAS : Service d’Anonymisation Sortante)
-Version 1.5. Il masque les données personnelles d'un texte **sur votre machine**, avant l'envoi à un service d'IA externe, puis remet les vraies valeurs dans la réponse.
+Version 1.6. Il masque les données personnelles d'un texte **sur votre machine**, avant l'envoi à un service d'IA externe, puis remet les vraies valeurs dans la réponse.
 
 ```
 « Rappelle Henri Lacroix au 78 45 12 »  ->  « Rappelle [PERSONNE_1] au [TELEPHONE_1] »  ->  service externe
@@ -133,6 +133,7 @@ Les logiciels et marques informatiques connus restent visibles, sauf après « c
 | Réglage | Données masquées | Personnes | Documents sans aucun oubli | Mots masqués à tort | Temps pour 1 000 caractères |
 |---|---|---|---|---|---|
 | **Deux modèles (par défaut)** | 98,3 % | 244 sur 245 | 61 sur 70 | 3,6 % | 0,24 s |
+| Trois modèles (`--renforce`, facultatif) | 98,7 % | 244 sur 245 | 63 sur 70 | 3,9 % | 0,75 s |
 | Un modèle (`--leger`, 281 Mo) | 95,3 % | 244 sur 245 | 53 sur 70 | 2,9 % | 0,10 s |
 
 Oublis fréquents : morceaux de noms d'organisations, dates et téléphones en toutes lettres, noms coupés par un scan. Le chargement prend environ 15 secondes, et la mémoire 1,5 à 3 Go. Annotations non relues par une personne. **Mesurez sur vos propres textes** :
@@ -141,12 +142,21 @@ python essais/mesurer.py essais/jeu_exemple.jsonl "callmedoe@0.2+eu-pii@0.2" --v
 ```
 Format : une ligne JSON par document, avec `⟦PERSONNE|Henri Lacroix⟧` autour de chaque donnée.
 
+## Contrôle renforcé (facultatif)
+Un troisième détecteur, OpenAI Privacy Filter, relit le texte après les deux autres. Il fonctionne aussi sur votre machine : rien n'est envoyé à OpenAI.
+```
+python sas.py installer --renforce        (2,8 Go de plus)
+python sas.py serveur --renforce …
+```
+Sur nos 70 documents, il évite 2 oublis sur 9, triple le temps de masquage et demande environ 6 Go de mémoire en plus. Seul, il ne masque que 72 % des données de nos textes français : il complète les deux autres, il ne les remplace pas. En Python ou pour un autre programme : `SAS_RENFORCE=1`.
+
 ## Réglages
 | Variable | Rôle | Par défaut |
 |---|---|---|
 | `SAS_MODELES` | dossier des modèles | `modeles/` |
 | `SAS_DONNEES` | lieux, jeton | `donnees/` |
 | `SAS_ENCYCLOPEDIES` | dossiers des fichiers Wikipédia | `encyclopedies/` |
+| `SAS_RENFORCE` | `1` : troisième détecteur | éteint |
 | `SAS_CLE_EXTERNE` | clé du service externe | vide |
 
 ## Fichiers

@@ -42,9 +42,11 @@ class Jetons:
         return [tuple(s) for s in S]
 def union(*M): return lambda t: [s for m in M for s in m(t)]
 DEFAUT = "callmedoe@0.2+eu-pii@0.2"; LEGER = "callmedoe@0.05"      # deux modèles : trois fois moins d'oublis qu'un seul
-def charger(n=DEFAUT):
+RENFORCE = DEFAUT + "+openai-privacy-filter@0.2"      # troisième avis facultatif : un peu moins d'oublis, trois fois plus lent
+def charger(n=None):
     """'a+b' = les deux ; 'a@0.2' = seuil ; '!' à la fin d'un nom = carte graphique"""
     def un(x):
         c = x.endswith("!"); x = x.rstrip("!"); x, _, s = x.partition("@"); x, _, o = x.partition(":"); s = float(s or .5)
         return Jetons(next(d for d in os.listdir(D) if x in d), "onnx/" + next(f for f in os.listdir(D + next(d for d in os.listdir(D) if x in d) + "/onnx")) if o else None, s, c)
+    n = n or (RENFORCE if os.environ.get("SAS_RENFORCE") == "1" else DEFAUT)
     M = [un(x) for x in n.split("+")]; return M[0] if len(M) == 1 else union(*M)
