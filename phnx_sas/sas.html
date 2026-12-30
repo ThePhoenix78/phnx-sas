@@ -1,0 +1,9 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sas de confidentialité</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/sas.css">
+<main><h1>Sas de confidentialité</h1><p class="note">Vos données sont masquées ici, avant tout envoi. Relisez toujours : le masquage peut oublier quelque chose.</p>
+<div id="acces" hidden><label for="cle">Jeton d’accès</label><input id="cle" type="password" autocomplete="off"></div>
+<label for="q">Votre question</label><textarea id="q" rows="2"></textarea><label for="d">Document (facultatif)</label><textarea id="d" rows="8"></textarea>
+<label class="case"><input type="checkbox" id="ind" checked><span>Donner une indication large<small>Tranche d’âge et région, sans la valeur exacte.</small></span></label>
+<button id="voir">Voir ce qui partirait</button><p id="msg" role="status"></p>
+<section id="res" hidden><h2>Texte qui partirait</h2><pre id="texte" tabindex="0"></pre>
+<div id="bloc"><h2>Noms, lieux et organisations</h2><p class="note">Cochez seulement ce que le service externe a besoin de connaître.</p><ul id="choix"></ul></div>
+<button id="envoyer">J’ai relu, envoyer</button><h2 id="rt" hidden>Réponse, avec les vraies valeurs</h2><p id="rep"></p></section></main><script src="/sas.js"></script></html>
