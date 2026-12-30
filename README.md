@@ -1,5 +1,5 @@
-# Sas de confidentialité
-Version 1.3. Il masque les données personnelles d'un texte **sur votre machine**, avant l'envoi à un service d'IA externe, puis remet les vraies valeurs dans la réponse.
+# Sas de confidentialité (SAS : Service d’Anonymisation Sortante)
+Version 1.5. Il masque les données personnelles d'un texte **sur votre machine**, avant l'envoi à un service d'IA externe, puis remet les vraies valeurs dans la réponse.
 
 ```
 « Rappelle Henri Lacroix au 78 45 12 »  ->  « Rappelle [PERSONNE_1] au [TELEPHONE_1] »  ->  service externe
@@ -39,13 +39,42 @@ La clé n'est lue que dans l'environnement, jamais écrite. `https` est obligato
 ### Relais
 Ajoutez `--relais`, puis donnez à votre logiciel l'adresse `http://127.0.0.1:8790/v1`. Texte seulement : images, fichiers et appels d'outils sont refusés, car ils ne passeraient pas par le masquage. La réponse peut arriver par morceaux (`"stream": true`). **Personne ne relit** : réservez-le à des textes peu sensibles.
 
-### Avec un moteur de questions-réponses sur documents (RAG)
-La recherche reste chez vous ; seuls la question et les passages trouvés passent par le sas. Lancez le relais, puis donnez au moteur l'adresse `http://127.0.0.1:8790/v1` à la place de celle de son modèle. Avec phnx-rag :
+### Avec phnx-rag (questions sur vos documents)
 ```
-set RAG_LLM_URL=http://127.0.0.1:8790/v1
+vos documents -> recherche (chez vous) -> question + passages -> SAS : masque -> IA externe
+                                             vraie réponse <- SAS : remet les valeurs <-
+```
+La recherche, l'index et la lecture des pages scannées restent sur votre machine. Seuls la question et les passages trouvés sortent, masqués. Rien n'est à modifier dans phnx-rag.
+
+**1. Lancer le sas** (première fenêtre, à laisser ouverte), dans le dossier du sas :
+```
+Windows PowerShell :  $env:SAS_CLE_EXTERNE = "votre clé"
+Invite de commandes : set SAS_CLE_EXTERNE=votre clé
+Linux :               export SAS_CLE_EXTERNE="votre clé"
+
+python sas.py serveur --externe https://service.example/v1 --modele nom-du-modele --relais
+```
+**2. Vérifier** : http://127.0.0.1:8790/sante doit afficher `"relais": true`.
+
+**3. Dire à phnx-rag de passer par le sas** (seconde fenêtre), dans le dossier de phnx-rag :
+```
+Windows PowerShell :  $env:RAG_LLM_URL = "http://127.0.0.1:8790/v1"
+Invite de commandes : set RAG_LLM_URL=http://127.0.0.1:8790/v1
+Linux :               export RAG_LLM_URL=http://127.0.0.1:8790/v1
+```
+**4. S'en servir comme d'habitude** :
+```
 python rag.py demander "Quel est le loyer ?" --dossier mes-documents
+python rag.py discuter --dossier mes-documents
+python rag.py serveur --dossier mes-documents
 ```
-Les noms, adresses et téléphones sont masqués dans la question et les passages, puis remis dans la réponse. Les montants et les dates ordinaires restent visibles. Une question ou un passage sur la santé, la justice ou la banque est refusé : gardez alors un modèle local.
+- Le modèle utilisé est celui donné au sas (`--modele`) ; `RAG_LLM_MODELE` est ignoré. La clé reste dans le sas : phnx-rag ne la connaît pas.
+- **Revenir au modèle local** : fermez la fenêtre de phnx-rag, ou effacez `RAG_LLM_URL`.
+- **Sas arrêté** : phnx-rag affiche « modèle indisponible » et rien ne part.
+- **« Modèle indisponible » alors que le sas tourne** : regardez sa fenêtre. `422` : contenu refusé (santé, justice, banque, mot de passe) ; gardez un modèle local pour ces documents. `502` : le service externe ne répond pas ou refuse la clé.
+- Une question donne plusieurs appels : recherche, réponse, relecture. `--no-relecture` en retire un.
+- Les montants, les dates ordinaires et les titres de fichiers sans nom restent visibles. Personne ne relit avant l'envoi : essayez d'abord avec des documents inventés.
+- Ces réglages valent aussi pour tout autre logiciel qui parle à un modèle par `/v1/chat/completions`.
 
 ### API
 Tout est en JSON. Un refus répond `422` avec `{"bloque": "raison"}`, sans contenu du document.

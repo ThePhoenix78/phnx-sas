@@ -51,7 +51,7 @@ R = [
  ("NUMERO", r"\b[A-Z]{2}[\-\s]\d{3}[\-\s][A-Z]{2}\b", None),
  ("NUMERO", r"(?i:\b(?:SIRET|SIREN|RIDET|RCS|CAFAT|s[ée]cu(?:rit[ée] sociale)?|passeport|permis|CNI|carte d['’]identit[ée]|immatricul\w+|(?:n[°ºo]|num[ée]ro|r[ée]f(?:[ée]rence)?|dossier|client|contrat|police|matricule|compte|facture|devis|commande|adh[ée]rent|allocataire|account|file|order|passport|policy)))(?:[\s:°º.#n]|(?i:est|le|de|du|no|num[ée]ro|client|dossier|facture|contrat|commande|devis|number|is)){0,14}([A-Z0-9][A-Z0-9\-/. ]{0,30}\d[A-Z0-9\-/]{0,30})", None),
  ("DATE_NAISSANCE", r"(?i:\bn[ée]+(?:\(e\))?(?:e)?s?\s+le|naissance|ddn|born(?: on)?|birth)\W{0,4}(?:le\s|:\s?)?(\d{1,2}(?:er)?[\s/.\-]+(?:\d{1,2}|[a-zA-Zéûà]{3,9})[\s/.\-]+\d{2,4}|\d{4}-\d\d-\d\d|[A-Z][a-z]+ \d{1,2},? \d{4})", None),
- ("ADRESSE", r"\b\d{1,4}\s?(?:bis|ter|[a-dA-D]\b)?,?\s+(?i:" + VOIE + r")\s+[^\n,;:.()|]{2,45}(?:[,\n]?\s*(?:BP\s?\d+[,\s]+)?\d{4,5}\s+" + MOTNOM + r"(?:[ \-]" + MOTNOM + r")*)?", None),
+ ("ADRESSE", r"\b\d{1,4}\s?(?:bis|ter|[a-dA-D]\b)?,?\s+(?i:" + VOIE + r")\s+[^\n,;:.()|?!\x22]{2,45}(?:[,\n]?\s*(?:BP\s?\d+[,\s]+)?\d{4,5}\s+" + MOTNOM + r"(?:[ \-]" + MOTNOM + r")*)?", None),
  ("ADRESSE", r"\bB\.?P\.?\s?\d{1,6}(?:[\s,\-]+\d{4,5}\s+" + MOTNOM + r"(?:[ \-]" + MOTNOM + r")*)?", None),
  ("ADRESSE", r"\b(?:98[78]\d{2}|\d{5})\s+" + MOTNOM + r"(?:[ \-]" + MOTNOM + r")*(?:\s+(?i:cedex)(?:\s\d+)?)?", None),
  ("AGE", r"(?i:\bâg[ée]+(?:e)?s?\s+(?:de\s+)?|\b(?:a|ai|as|avait|aura|fête ses|aged?)\s+(?:de\s+)?|\(\s?|\w,\s)(\d{1,3}\s?(?:ans|years old|yo))\b(?!\s+(?:de|d'|et demi de)\s*(?:garantie|exp|m[ée]tier|service|pratique|contrat|bail|anciennet))", None),
@@ -91,7 +91,7 @@ def fusion(t, S):
     N = []
     for a, b, typ, src in S:
         while a < b and (t[a].isspace() or t[a] in ",;:«»\"()[]|"): a += 1
-        while b > a and (t[b-1].isspace() or t[b-1] in ",;:«»\"()[]|."): b -= 1
+        while b > a and (t[b-1].isspace() or t[b-1] in ",;:«»\"()[]|.?!"): b -= 1
         m = CIVIL.match(t[a:b]) if typ == "PERSONNE" else None
         if m: a += m.end()
         if typ == "ORGANISATION" and (m := GENRE.search(t[max(0, a - 45):a])): a -= len(m[0])

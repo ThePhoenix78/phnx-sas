@@ -72,3 +72,6 @@ def test_relais_sujet_sensible_quel_que_soit_le_role(faux):
 @pytest.mark.parametrize("mode", ["coupe", "erreur"])
 def test_relais_flux_interrompu_est_dit(faux, mode):
     Faux.mode = mode; r = P(client(serveur.amont(faux, "", "m"), relais=True), "/v1/chat/completions", {"messages": [{"role": "user", "content": "a"}], "stream": True}); X = lire_flux(r); assert "error" in X[-1] and "[DONE]" not in r.get_data(as_text=True)
+def test_meme_adresse_courte_ou_complete(faux):
+    c = client(serveur.amont(faux, "", "m"), relais=True); P(c, "/v1/chat/completions", {"messages": [{"role": "user", "content": "Logement : 14 rue des Flamboyants, 98800 Nouméa."}, {"role": "user", "content": "Qui habite 14 rue des Flamboyants ? Et au 15 rue des Flamboyants ?"}]})
+    a, b = [m["content"] for m in Faux.recu[0]["messages"][1:]]; assert "[ADRESSE_1]" in a and re.fullmatch(r"Qui habite \[ADRESSE_1a?\] \? Et au \[ADRESSE_2\] \?", b), (a, b)

@@ -4,7 +4,7 @@ import hashlib, json, re, threading
 from collections import OrderedDict
 from .coeur import (Bloque, REP, REVELABLE, MOI, CONSIGNE, Flux, plat, propre, cle, code, regles, liste, sans_metier, fusion, valeurs, chercher, indication, controle, remettre, sensible, Envoi)
 
-CONSIGNE_AGENT = CONSIGNE + " Fais comme si c'étaient les vraies valeurs : elles sont remises automatiquement et l'utilisateur voit les vrais noms, dans tes réponses comme dans les fichiers créés. Ne lui parle donc jamais de repères, de masquage ni de données manquantes pour cette raison. Dans les appels d'outils aussi, recopie les repères tels quels : ils seront remplacés avant l'exécution. N'envoie jamais de repère à un outil de recherche web."
+CONSIGNE_AGENT = CONSIGNE + " Le même numéro avec une lettre désigne la même personne, la même société ou la même adresse, écrite autrement : [PERSONNE_1] et [PERSONNE_1a] sont une seule personne, [ADRESSE_2] et [ADRESSE_2a] un seul lieu. Traite-les comme identiques, sans le signaler. Fais comme si c'étaient les vraies valeurs : elles sont remises automatiquement et l'utilisateur voit les vrais noms, dans tes réponses comme dans les fichiers créés. Ne lui parle donc jamais de repères, de masquage ni de données manquantes pour cette raison. Dans les appels d'outils aussi, recopie les repères tels quels : ils seront remplacés avant l'exécution. N'envoie jamais de repère à un outil de recherche web."
 class Memoire:
     """Garde le résultat du détecteur par texte (empreinte seulement comme clé)."""
     def __init__(self, f, n=4000): self.f, self.n, self.d, self.v = f, n, OrderedDict(), threading.Lock()
@@ -44,6 +44,9 @@ class Conversation:
         c = cle(v); r = None
         if typ == "PERSONNE":                                                 # « Dupont » suit « Marie Dupont » si un seul nom complet convient
             mots = set(re.findall(r"[^\W_]+", c)); G = {x[1] for (ty, w), x in self.num.items() if ty == typ and (mots <= set(re.findall(r"[^\W_]+", w)) or mots >= set(re.findall(r"[^\W_]+", w)))} if hasattr(self, "num") else set()
+            r = next(iter(G)) if len(G) == 1 else None
+        if typ == "ADRESSE":                                                  # « 14 rue X » et « 14 rue X, 98800 Nouméa » : la même adresse
+            m = re.findall(r"[^\W_]+", c); G = {x[1] for (ty, w), x in getattr(self, "num", {}).items() if ty == typ and (o := re.findall(r"[^\W_]+", w)) and min(len(o), len(m)) >= 3 and m[0][0].isdigit() and o[:len(m)] == m[:len(o)]}
             r = next(iter(G)) if len(G) == 1 else None
         self.num = getattr(self, "num", {}); r = self.num.get((typ, c), [0, r])[1]
         if r is None: r = self.n[typ] = self.n.get(typ, 0) + 1
